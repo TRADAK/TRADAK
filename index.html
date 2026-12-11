@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADAK - GPON POI</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#0f172a;color:white;padding:15px}
+h1{text-align:center;color:#38bdf8}
+.card{background:#1e293b;padding:15px;border-radius:15px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:12px;background:#22c55e;color:white;font-size:18px;font-weight:bold;margin-top:10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:12px;text-align:center;background:#334155;border-radius:10px;cursor:pointer}
+.tab.active{background:#0ea5e9}
+.hidden{display:none}
+.result{background:#020617;padding:12px;border-radius:10px;white-space:pre-wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>TRADAK 📡</h1>
+<p style="text-align:center">GPON - POI - La Minute</p>
+<div class="tabs">
+<div class="tab active" onclick="show('gpon',this)">GPON</div>
+<div class="tab" onclick="show('poi',this)">POI</div>
+<div class="tab" onclick="show('minute',this)">La Minute</div>
+</div>
+
+<div id="gpon" class="card">
+<h3>🔌 GPON - Nouveau Client</h3>
+<input id="g_nom" placeholder="Nom Client">
+<input id="g_tel" placeholder="Téléphone">
+<input id="g_adresse" placeholder="Adresse - Tan-Tan">
+<input id="g_olt" placeholder="OLT / Port / Splitter">
+<select id="g_offre"><option>Offre 20M - 149 DH</option><option>Offre 50M - 199 DH</option><option>Offre 100M - 249 DH</option></select>
+<button onclick="save('GPON')">Enregistrer GPON ✅</button>
+</div>
+
+<div id="poi" class="card hidden">
+<h3>📍 POI - Point d'Intérêt</h3>
+<input id="p_nom" placeholder="Nom POI / Boutique / Café">
+<input id="p_tel" placeholder="Téléphone">
+<input id="p_adresse" placeholder="Adresse">
+<textarea id="p_note" placeholder="Note..."></textarea>
+<button onclick="save('POI')">Enregistrer POI ✅</button>
+</div>
+
+<div id="minute" class="card hidden">
+<h3>⏱️ La Minute - Intervention</h3>
+<input id="m_client" placeholder="Client">
+<input id="m_tech" placeholder="Technicien">
+<input id="m_duree" placeholder="Durée - ex: 30 min">
+<textarea id="m_desc" placeholder="Description intervention..."></textarea>
+<button onclick="save('MINUTE')">Enregistrer Minute ✅</button>
+</div>
+
+<div class="card"><h3>📋 Liste</h3><div id="liste" class="result">Aucune donnée...</div><button onclick="clearAll()" style="background:#ef4444">Effacer Tout</button></div>
+
+<script>
+function show(id,el){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.card')[3].classList.remove('hidden');}
+function save(type){let data=JSON.parse(localStorage.getItem('tradak')||'[]');let obj={type,date:new Date().toLocaleString()};if(type=='GPON'){obj.nom=g_nom.value;obj.tel=g_tel.value;obj.adresse=g_adresse.value;obj.olt=g_olt.value;obj.offre=g_offre.value}else if(type=='POI'){obj.nom=p_nom.value;obj.tel=p_tel.value;obj.adresse=p_adresse.value;obj.note=p_note.value}else{obj.nom=m_client.value;obj.tech=m_tech.value;obj.duree=m_duree.value;obj.desc=m_desc.value}data.push(obj);localStorage.setItem('tradak',JSON.stringify(data));render();alert('Enregistré ✅')}
+function render(){let data=JSON.parse(localStorage.getItem('tradak')||'[]');liste.innerHTML=data.length?data.map((d,i)=>`${i+1}. [${d.type}] ${d.nom} - ${d.tel||''} - ${d.adresse||''} - ${d.date}`).join('\n'): 'Aucune donnée...'}
+function clearAll(){if(confirm('Effacer tout?')){localStorage.removeItem('tradak');render()}}
+render();
+</script>
+</body>
+</html>
